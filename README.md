@@ -6,28 +6,6 @@ Microsserviço de **Usuários e Autenticação (`Users API`)** da plataforma **C
 
 ---
 
-## Sobre o Hackathon (FIAP — 11NETT)
-
-A **ONG Esperança Solidária** atua há mais de 10 anos acolhendo crianças em situação de vulnerabilidade. Por realizar a gestão de doadores e campanhas de arrecadação de forma manual, a ONG enfrenta limitações para expandir seu impacto.
-
-O desafio do Hackathon consiste em arquitetar e desenvolver o MVP da plataforma digital **"Conexão Solidária"**, com foco em **escalabilidade, observabilidade e automação**, atendendo aos seguintes pilares do desafio:
-
-### Requisitos Funcionais do Ecossistema
-1. **Autenticação e Autorização (RBAC):** autenticação via **JWT** com dois perfis distintos (`GestorONG` e `Doador`), restringindo endpoints de gestão a `GestorONG`. *(Atendido por esta API)*
-2. **Gestão de Campanhas (`GestorONG`):** criação e edição de campanhas com título, descrição, datas, meta financeira maior que zero e status (`Ativa`, `Concluida`, `Cancelada`).
-3. **Cadastro de Doador (Público):** cadastro contendo Nome Completo, E-mail único, CPF validado e Senha armazenada com hash seguro (BCrypt). *(Atendido por esta API)*
-4. **Painel de Transparência (Público):** listagem de campanhas ativas exibindo título, meta financeira e valor total arrecadado.
-5. **Processo de Doação (`Doador` autenticado):** envio de intenção de doação para campanhas ativas, processada de forma assíncrona via mensageria e Worker.
-
-### Requisitos Técnicos Obrigatórios do Desafio
-- **Arquitetura de Microsserviços:** separação em múltiplos microsserviços independentes (ex.: API de Usuários, API de Campanhas/Doações e Worker de Processamento de Doações).
-- **Comunicação Assíncrona e Mensageria:** processamento desacoplado de doações via broker (RabbitMQ/Kafka) e Worker consumidor.
-- **Orquestração com Kubernetes:** execução em cluster Kubernetes com manifestos `.yaml` (`Deployments`, `Services`, `ConfigMaps`).
-- **Observabilidade (Zabbix e Grafana):** exposição de endpoints de saúde (`/health`) e métricas (`/metrics`) para dashboards em tempo real.
-- **Pipeline de CI/CD Automatizado:** compilação `.NET`, execução de testes automatizados (xUnit — bônus) e geração da imagem Docker via GitHub Actions.
-
----
-
 ## Papel deste Serviço (`SolidarityConnection.Users`)
 
 No ecossistema **Conexão Solidária**, a **API de Usuários** centraliza a identidade e o acesso dos usuários da plataforma:
