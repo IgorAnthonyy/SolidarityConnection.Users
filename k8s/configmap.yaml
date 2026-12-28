@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: solidarity-connection-users-config
+  labels:
+    app: solidarity-connection-users-api
+data:
+  ASPNETCORE_ENVIRONMENT: "Production"
+  Keycloak__BaseUrl: "http://keycloak-service:8080"
+  Keycloak__Realm: "solidarity-connection"
+  Keycloak__ClientId: "solidarity-connection-users-api"
+  Keycloak__RequireHttpsMetadata: "false"
+  Database__AutoEnsureCreated: "true"

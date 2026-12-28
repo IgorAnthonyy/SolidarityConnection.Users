@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: solidarity-connection-users-service
+  labels:
+    app: solidarity-connection-users-api
+spec:
+  type: ClusterIP
+  selector:
+    app: solidarity-connection-users-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080

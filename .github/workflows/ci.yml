@@ -1,0 +1,31 @@
+name: CI - SolidarityConnection.Users
+
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-test-docker:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run Unit & Integration Tests
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+      - name: Build Docker Image
+        run: docker build -t solidarity-connection-users-api:${{ github.sha }} -t solidarity-connection-users-api:latest .

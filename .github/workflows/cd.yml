@@ -1,0 +1,107 @@
+name: CD - Deploy AWS EKS (SolidarityConnection.Users)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  AWS_REGION: ${{ secrets.AWS_REGION }}
+  ECR_REPOSITORY: ${{ secrets.ECR_REPOSITORY }}
+  EKS_CLUSTER_NAME: ${{ secrets.EKS_CLUSTER_NAME }}
+  K8S_NAMESPACE: ${{ vars.K8S_NAMESPACE || 'solidary' }}
+
+jobs:
+  verify:
+    name: Build & Test (.NET 10)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Build
+        run: dotnet build --configuration Release --no-restore
+
+      - name: Run Unit & Integration Tests
+        run: dotnet test --configuration Release --no-build --verbosity normal
+
+  deploy-aws:
+    name: Push to ECR & Deploy to EKS
+    needs: verify
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, Tag & Push Docker Image to Amazon ECR
+        id: build-image
+        env:
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -t $ECR_REGISTRY/$ECR_REPOSITORY:latest .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+          echo "image=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      - name: Configure kubectl for Amazon EKS
+        run: |
+          aws eks update-kubeconfig --region "$AWS_REGION" --name "$EKS_CLUSTER_NAME"
+
+      - name: Ensure Kubernetes Namespace Exists
+        run: |
+          kubectl create namespace "$K8S_NAMESPACE" --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Create or Update Kubernetes Secret from GitHub Actions Secrets
+        env:
+          DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
+          KEYCLOAK_CLIENT_SECRET: ${{ secrets.KEYCLOAK_CLIENT_SECRET }}
+        run: |
+          kubectl create secret generic solidarity-connection-users-secret \
+            --namespace "$K8S_NAMESPACE" \
+            --from-literal=ConnectionStrings__DefaultConnection="$DB_CONNECTION_STRING" \
+            --from-literal=Keycloak__ClientSecret="$KEYCLOAK_CLIENT_SECRET" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+      - name: Apply Kubernetes Manifests
+        run: |
+          kubectl apply -n "$K8S_NAMESPACE" -f k8s/configmap.yaml
+          kubectl apply -n "$K8S_NAMESPACE" -f k8s/deployment.yaml
+          kubectl apply -n "$K8S_NAMESPACE" -f k8s/service.yaml
+
+      - name: Update Deployment Image & Verify Rollout
+        env:
+          NEW_IMAGE: ${{ steps.build-image.outputs.image }}
+        run: |
+          kubectl set image deployment/solidarity-connection-users-api \
+            solidarity-connection-users-api="$NEW_IMAGE" \
+            --namespace "$K8S_NAMESPACE"
+          kubectl rollout status deployment/solidarity-connection-users-api \
+            --namespace "$K8S_NAMESPACE" \
+            --timeout=180s

@@ -1,0 +1,6 @@
+@SolidarityConnection.Users.Api_HostAddress = http://localhost:5160
+
+GET {{SolidarityConnection.Users.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

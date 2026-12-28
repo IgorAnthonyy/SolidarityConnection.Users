@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: solidarity-connection-users-api
+  labels:
+    app: solidarity-connection-users-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: solidarity-connection-users-api
+  template:
+    metadata:
+      labels:
+        app: solidarity-connection-users-api
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: solidarity-connection-users-api
+          image: solidarity-connection-users-api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: solidarity-connection-users-config
+            - secretRef:
+                name: solidarity-connection-users-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10

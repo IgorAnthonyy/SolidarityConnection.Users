@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SolidarityConnection.Users.Api/SolidarityConnection.Users.Api.csproj" />
+    <Project Path="src/SolidarityConnection.Users.Application/SolidarityConnection.Users.Application.csproj" />
+    <Project Path="src/SolidarityConnection.Users.Domain/SolidarityConnection.Users.Domain.csproj" />
+    <Project Path="src/SolidarityConnection.Users.Infrastructure/SolidarityConnection.Users.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SolidarityConnection.Users.Api.Tests/SolidarityConnection.Users.Api.Tests.csproj" />
+    <Project Path="tests/SolidarityConnection.Users.Application.Tests/SolidarityConnection.Users.Application.Tests.csproj" />
+    <Project Path="tests/SolidarityConnection.Users.Domain.Tests/SolidarityConnection.Users.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
