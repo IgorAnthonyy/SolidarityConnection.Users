@@ -81,6 +81,7 @@ if (app.Configuration.GetValue("Database:AutoEnsureCreated", true) && !app.Envir
     dbContext.Database.EnsureCreated();
 }
 
+app.UseHttpMetrics();
 app.UseMiddleware<GlobalExceptionMiddleware>();
 
 app.UseSwagger();
@@ -89,7 +90,6 @@ app.UseSwaggerUI(options =>
     options.SwaggerEndpoint("/swagger/v1/swagger.json", "SolidarityConnection.Users API v1");
 });
 
-app.UseHttpMetrics();
 app.UseAuthentication();
 app.UseAuthorization();
 
