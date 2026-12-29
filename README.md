@@ -43,7 +43,7 @@ No ecossistema **Conexão Solidária**, a **API de Usuários** centraliza a iden
 
 ### Stack Principal
 - **.NET 10 / ASP.NET Core** (C#)
-- **Entity Framework Core 10 + PostgreSQL 16**
+- **Entity Framework Core 10 + PostgreSQL 15**
 - **Keycloak 26.1** (OIDC / OAuth2 / JWT / RBAC)
 - **BCrypt** (hash de senhas)
 - **Swagger / OpenAPI** (documentação interativa)
@@ -102,7 +102,7 @@ docker compose up --build
 ```
 
 O Compose sobe automaticamente:
-- **PostgreSQL 16** (`postgres:16-alpine`) na porta `5432`
+- **PostgreSQL 15** (`postgres:15-alpine`) na porta `5432`
 - **Keycloak 26.1** (`quay.io/keycloak/keycloak:26.1`) na porta `8080`, importando automaticamente o realm `solidarity-connection` a partir de `infra/keycloak/realm-export.json`
 - **SolidarityConnection.Users API** na porta `5001` (mapeada para `8080` no container)
 
