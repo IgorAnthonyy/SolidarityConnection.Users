@@ -101,7 +101,7 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseSwagger();
 app.UseSwaggerUI(options =>
 {
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "SolidarityConnection.Users API v1");
+    options.SwaggerEndpoint("/user-service/swagger/v1/swagger.json", "SolidarityConnection.Users API v1");
 });
 
 app.UseAuthentication();
