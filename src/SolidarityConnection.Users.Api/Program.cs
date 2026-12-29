@@ -97,11 +97,24 @@ if (app.Configuration.GetValue("Database:AutoEnsureCreated", true) && !app.Envir
 
 app.UseHttpMetrics();
 app.UseMiddleware<GlobalExceptionMiddleware>();
-
-app.UseSwagger();
+var urlPrefix = app.Environment.IsProduction() ? "/user-service" : "";
+app.UseSwagger(options =>
+{
+    options.PreSerializeFilters.Add((swagger, httpReq) =>
+    {
+        swagger.Servers =
+        [
+            new OpenApiServer
+            {
+                Url = urlPrefix
+            }
+        ];
+    });
+});
 app.UseSwaggerUI(options =>
 {
-    options.SwaggerEndpoint("/user-service/swagger/v1/swagger.json", "SolidarityConnection.Users API v1");
+    
+    options.SwaggerEndpoint("/swagger/v1/swagger.json", "SolidarityConnection.Users API v1");
 });
 
 app.UseAuthentication();

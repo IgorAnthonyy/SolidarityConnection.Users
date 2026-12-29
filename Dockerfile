@@ -1,6 +1,6 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
-
+ENV ASPNETCORE_ENVIRONMENT=Production
 COPY SolidarityConnection.Users.slnx ./
 COPY src/SolidarityConnection.Users.Domain/SolidarityConnection.Users.Domain.csproj src/SolidarityConnection.Users.Domain/
 COPY src/SolidarityConnection.Users.Application/SolidarityConnection.Users.Application.csproj src/SolidarityConnection.Users.Application/
