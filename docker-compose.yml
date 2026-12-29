@@ -42,6 +42,7 @@ services:
       Keycloak__Realm: solidarity-connection
       Keycloak__ClientId: solidarity-connection-users-api
       Keycloak__ClientSecret: solidarity-connection-users-secret
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://tempo.solidarity:4317"
       Keycloak__RequireHttpsMetadata: "false"
     ports:
       - "5001:8080"
